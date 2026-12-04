@@ -10,7 +10,7 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { api, apiMode, errorMessage, type OrderId } from '@/api'
+import { api, ApiError, apiMode, errorMessage, type OrderId } from '@/api'
 import { CreateOrderDialog } from '@/components/CreateOrderDialog'
 import { OrderSheet } from '@/components/OrderSheet'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -60,6 +60,10 @@ export default function App() {
   const [createOpen, setCreateOpen] = useState(false)
   const [openOrder, setOpenOrder] = useState<OrderId | null>(null)
   const [refreshing, setRefreshing] = useState(false)
+  // В mock-режиме сброс доступен всегда; с backend — только если включён VITE_DEMO_RESET=1.
+  const [resetAvailable, setResetAvailable] = useState(
+    apiMode === 'mock' || import.meta.env.VITE_DEMO_RESET === '1',
+  )
 
   useEffect(() => {
     const onHash = () => setPage(pageFromHash())
@@ -85,6 +89,8 @@ export default function App() {
       await refresh()
       toast.success('Демо-данные сброшены')
     } catch (err) {
+      // Backend без DEMO_MODE=1 отвечает 403 disabled — прячем кнопку до перезагрузки.
+      if (err instanceof ApiError && err.status === 403) setResetAvailable(false)
       toast.error(errorMessage(err))
     }
   }
@@ -137,9 +143,11 @@ export default function App() {
             <span className={cn('size-2 rounded-full', apiMode === 'mock' ? 'bg-amber-500' : 'bg-emerald-500')} />
             {apiMode === 'mock' ? 'Mock API (backend не подключён)' : 'Backend API'}
           </div>
-          <Button variant="outline" size="sm" className="w-full" onClick={resetDemo}>
-            <RotateCcwIcon /> Сбросить демо-данные
-          </Button>
+          {resetAvailable && (
+            <Button variant="outline" size="sm" className="w-full" onClick={resetDemo}>
+              <RotateCcwIcon /> Сбросить демо-данные
+            </Button>
+          )}
         </div>
       </aside>
 

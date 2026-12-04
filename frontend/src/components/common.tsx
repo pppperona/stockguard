@@ -33,7 +33,13 @@ export function StockBar({ physical, reserved }: { physical: number; reserved: n
   )
 }
 
-export function DeficitTable({ deficits }: { deficits: Deficit[] }) {
+export function DeficitTable({
+  deficits,
+  availableLabel = 'Доступно',
+}: {
+  deficits: Deficit[]
+  availableLabel?: string
+}) {
   const { productBySku } = useStock()
   return (
     <div className="mt-2 overflow-hidden rounded-md border border-destructive/20">
@@ -42,7 +48,7 @@ export function DeficitTable({ deficits }: { deficits: Deficit[] }) {
           <tr>
             <th className="px-2 py-1.5 font-medium">Товар</th>
             <th className="px-2 py-1.5 text-right font-medium">Запрошено</th>
-            <th className="px-2 py-1.5 text-right font-medium">Доступно</th>
+            <th className="px-2 py-1.5 text-right font-medium">{availableLabel}</th>
             <th className="px-2 py-1.5 text-right font-medium">Не хватает</th>
           </tr>
         </thead>
@@ -66,14 +72,24 @@ export function DeficitTable({ deficits }: { deficits: Deficit[] }) {
   )
 }
 
-export function DeficitAlert({ deficits, title }: { deficits: Deficit[]; title?: string }) {
+export function DeficitAlert({
+  deficits,
+  title = 'Недостаточно товара — заказ не создан',
+  description = 'Резерв не выполнен целиком: остатки не изменились. Уменьшите количество или уберите позиции.',
+  availableLabel,
+}: {
+  deficits: Deficit[]
+  title?: string
+  description?: string
+  availableLabel?: string
+}) {
   return (
     <Alert variant="destructive">
       <AlertTriangleIcon />
-      <AlertTitle>{title ?? 'Недостаточно товара — заказ не создан'}</AlertTitle>
+      <AlertTitle>{title}</AlertTitle>
       <AlertDescription>
-        Резерв не выполнен целиком: остатки не изменились. Уменьшите количество или уберите позиции.
-        <DeficitTable deficits={deficits} />
+        {description}
+        <DeficitTable deficits={deficits} availableLabel={availableLabel} />
       </AlertDescription>
     </Alert>
   )

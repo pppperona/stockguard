@@ -25,10 +25,13 @@ export interface OrderItem {
 }
 
 export interface Order {
+  /** Полный id (на backend — UUID). Всегда используется в запросах целиком. */
   id: OrderId
   status: OrderStatus
   total: number
   items: OrderItem[]
+  /** ISO-время создания; backend добавляет поле, старые ответы могут его не содержать. */
+  created_at?: string
 }
 
 export interface ItemRequest {
@@ -62,11 +65,20 @@ export interface Deficit {
   shortage: number
 }
 
+/** Описание ошибочного поля (формат FastAPI/Pydantic). */
+export interface ValidationIssue {
+  loc?: (string | number)[]
+  msg?: string
+  type?: string
+}
+
 /** Тело ошибки 409 / 422 */
 export interface ApiErrorBody {
   code: string
   message: string
   deficits?: Deficit[]
+  /** Для 422: список ошибочных полей (или строка в старом формате FastAPI). */
+  detail?: ValidationIssue[] | string
 }
 
 /** Единый интерфейс для mock и реального backend. */

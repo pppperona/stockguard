@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Loader2Icon } from 'lucide-react'
 import { toast } from 'sonner'
-import { api, errorMessage, type ItemsBody, type Order } from '@/api'
+import { api, ApiError, errorMessage, type Deficit, type ItemsBody, type Order } from '@/api'
+import { DeficitAlert } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -13,7 +14,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useIdempotentAction } from '@/hooks/useIdempotentAction'
-import { STATUS_LABEL } from '@/lib/format'
+import { shortId, STATUS_LABEL } from '@/lib/format'
 import { useStock } from '@/store/stock'
 
 const parseQty = (v: string) => (v.trim() === '' ? 0 : /^\d+$/.test(v.trim()) ? Number(v.trim()) : NaN)
@@ -31,6 +32,7 @@ export function IssueDialog({
   const issuable = order.items.filter((i) => i.reserved > 0)
   const [qty, setQty] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
+  const [deficits, setDeficits] = useState<Deficit[] | null>(null)
   const { run, busy } = useIdempotentAction((body: ItemsBody, key) => api.issueOrder(order.id, body, key))
 
   const items = issuable
@@ -47,17 +49,21 @@ export function IssueDialog({
     if (!o) {
       setQty({})
       setError(null)
+      setDeficits(null)
     }
   }
 
   const submit = async () => {
     setError(null)
+    setDeficits(null)
     try {
       const updated = await run({ items })
-      toast.success(`Заказ №${updated.id}: выдача проведена`, { description: `Статус: ${STATUS_LABEL[updated.status]}` })
+      toast.success(`Заказ №${shortId(updated.id)}: выдача проведена`, { description: `Статус: ${STATUS_LABEL[updated.status]}` })
       close(false)
     } catch (err) {
-      setError(errorMessage(err))
+      // Резерв мог измениться (выдача из другой вкладки) — сервер вернёт 409 insufficient_reserve.
+      if (err instanceof ApiError && err.isInsufficientReserve) setDeficits(err.deficits)
+      else setError(errorMessage(err))
     } finally {
       void refresh()
     }
@@ -67,7 +73,7 @@ export function IssueDialog({
     <Dialog open={open} onOpenChange={close} onOpenChangeComplete={resetForm}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Выдача по заказу №{order.id}</DialogTitle>
+          <DialogTitle>Выдача по заказу №{shortId(order.id)}</DialogTitle>
           <DialogDescription>
             Укажите, сколько выдать сейчас. Можно выдать частично — остаток останется в резерве.
           </DialogDescription>
@@ -92,7 +98,10 @@ export function IssueDialog({
                   placeholder="0"
                   value={qty[i.sku] ?? ''}
                   aria-invalid={bad || undefined}
-                  onChange={(e) => setQty((s) => ({ ...s, [i.sku]: e.target.value }))}
+                  onChange={(e) => {
+                    setQty((s) => ({ ...s, [i.sku]: e.target.value }))
+                    setDeficits(null)
+                  }}
                 />
               </div>
             )
@@ -106,6 +115,14 @@ export function IssueDialog({
             Заполнить весь резерв
           </Button>
         </div>
+        {deficits && (
+          <DeficitAlert
+            deficits={deficits}
+            title="Недостаточно резерва — выдача не проведена"
+            description="Резерв заказа изменился. Остатки не изменились; уменьшите количество к выдаче."
+            availableLabel="В резерве"
+          />
+        )}
         {error && <p className="text-sm text-destructive">{error}</p>}
         <DialogFooter>
           <Button variant="outline" onClick={() => close(false)}>
@@ -140,7 +157,7 @@ export function CancelDialog({
     setError(null)
     try {
       await run(null)
-      toast.success(`Заказ №${order.id} отменён`, { description: `Освобождено из резерва: ${toRelease} шт.` })
+      toast.success(`Заказ №${shortId(order.id)} отменён`, { description: `Освобождено из резерва: ${toRelease} шт.` })
       onOpenChange(false)
     } catch (err) {
       setError(errorMessage(err))
@@ -153,7 +170,7 @@ export function CancelDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Отменить заказ №{order.id}?</DialogTitle>
+          <DialogTitle>Отменить заказ №{shortId(order.id)}?</DialogTitle>
           <DialogDescription>
             Будет освобождён оставшийся резерв: <b>{toRelease} шт.</b>
             {issued > 0 && <> Уже выданные товары ({issued} шт.) останутся выданными.</>}

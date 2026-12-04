@@ -16,7 +16,7 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { useIdempotentAction } from '@/hooks/useIdempotentAction'
-import { formatMoney } from '@/lib/format'
+import { formatMoney, shortId } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useStock } from '@/store/stock'
 
@@ -88,7 +88,7 @@ export function CreateOrderDialog({
     setError(null)
     try {
       const order = await run({ items })
-      toast.success(`Заказ №${order.id} создан`, { description: `Зарезервировано на ${formatMoney(order.total)}` })
+      toast.success(`Заказ №${shortId(order.id)} создан`, { description: `Зарезервировано на ${formatMoney(order.total)}` })
       onCreated?.(order)
       onOpenChange(false)
     } catch (err) {

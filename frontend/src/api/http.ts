@@ -1,5 +1,5 @@
-import { ApiError, NetworkError } from './errors'
-import type { ApiErrorBody, HistoryEntry, ItemsBody, Order, OrderId, Product, StockGuardApi } from './types'
+import { ApiError, NetworkError, normalizeErrorBody } from './errors'
+import type { HistoryEntry, ItemsBody, Order, OrderId, Product, StockGuardApi } from './types'
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? '/api'
 
@@ -31,16 +31,14 @@ async function once<T>(path: string, { method = 'GET', body, idempotencyKey }: R
   if (res.status >= 500) throw new NetworkError(`Ошибка сервера (${res.status})`)
 
   const text = await res.text()
-  const data: unknown = text ? JSON.parse(text) : undefined
-
-  if (!res.ok) {
-    const errBody = (data ?? {}) as Partial<ApiErrorBody>
-    throw new ApiError(res.status, {
-      code: errBody.code ?? `HTTP_${res.status}`,
-      message: errBody.message ?? `Ошибка запроса (${res.status})`,
-      deficits: errBody.deficits,
-    })
+  let data: unknown
+  try {
+    data = text ? JSON.parse(text) : undefined
+  } catch {
+    data = undefined
   }
+
+  if (!res.ok) throw new ApiError(res.status, normalizeErrorBody(res.status, data))
   return data as T
 }
 

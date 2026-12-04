@@ -5,7 +5,7 @@ import { Empty, StatusBadge } from '@/components/common'
 import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { formatMoney, STATUS_LABEL } from '@/lib/format'
+import { formatMoney, shortId, sortOrdersNewestFirst, STATUS_LABEL } from '@/lib/format'
 import { useStock } from '@/store/stock'
 
 type Filter = 'all' | OrderStatus
@@ -15,13 +15,11 @@ const FILTERS: Filter[] = ['all', 'reserved', 'partially_issued', 'issued', 'can
 const sum = (o: Order, k: 'quantity' | 'issued' | 'reserved') => o.items.reduce((s, i) => s + i[k], 0)
 
 export function OrdersPage({ onOpenOrder }: { onOpenOrder: (id: OrderId) => void }) {
-  const { orders, productBySku } = useStock()
+  const { orders, history, productBySku } = useStock()
   const [filter, setFilter] = useState<Filter>('all')
 
   const count = (f: Filter) => (f === 'all' ? orders.length : orders.filter((o) => o.status === f).length)
-  const visible = [...orders]
-    .filter((o) => filter === 'all' || o.status === filter)
-    .sort((a, b) => String(b.id).localeCompare(String(a.id), undefined, { numeric: true }))
+  const visible = sortOrdersNewestFirst(orders, history).filter((o) => filter === 'all' || o.status === filter)
 
   return (
     <div className="space-y-4">
@@ -63,7 +61,9 @@ export function OrdersPage({ onOpenOrder }: { onOpenOrder: (id: OrderId) => void
                   const res = sum(o, 'reserved')
                   return (
                     <TableRow key={o.id} className="cursor-pointer" onClick={() => onOpenOrder(o.id)}>
-                      <TableCell className="pl-4 font-medium tabular-nums">{o.id}</TableCell>
+                      <TableCell className="pl-4 font-mono text-xs font-medium" title={String(o.id)}>
+                        {shortId(o.id)}
+                      </TableCell>
                       <TableCell>
                         <StatusBadge status={o.status} />
                       </TableCell>

@@ -6,7 +6,7 @@ import { CancelDialog, IssueDialog } from '@/components/OrderActions'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { formatDateTime, formatDelta, formatMoney, isActive, operationLabel } from '@/lib/format'
+import { formatDateTime, formatDelta, formatMoney, isActive, operationLabel, shortId } from '@/lib/format'
 import { useStock } from '@/store/stock'
 
 export function OrderSheet({ orderId, onClose }: { orderId: OrderId | null; onClose: () => void }) {
@@ -31,7 +31,7 @@ export function OrderSheet({ orderId, onClose }: { orderId: OrderId | null; onCl
           <>
             <SheetHeader className="border-b">
               <div className="flex items-center gap-2">
-                <SheetTitle className="text-lg">Заказ №{order.id}</SheetTitle>
+                <SheetTitle className="text-lg">Заказ №{shortId(order.id)}</SheetTitle>
                 <StatusBadge status={order.status} />
               </div>
               <SheetDescription>

@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { formatDateTime, formatDelta, operationLabel } from '@/lib/format'
+import { formatDateTime, formatDelta, operationLabel, shortId } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useStock } from '@/store/stock'
 
@@ -89,7 +89,7 @@ export function HistoryPage({ onOpenOrder }: { onOpenOrder: (id: OrderId) => voi
                             className="font-medium tabular-nums underline-offset-4 hover:underline"
                             onClick={() => onOpenOrder(h.order_id)}
                           >
-                            №{h.order_id}
+                            №{shortId(h.order_id)}
                           </button>
                         )}
                       </TableCell>

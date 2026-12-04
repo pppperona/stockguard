@@ -1,4 +1,28 @@
-import type { OrderStatus } from '@/api'
+import type { HistoryEntry, Order, OrderId, OrderStatus } from '@/api'
+
+/**
+ * Короткий номер заказа ТОЛЬКО для отображения (первые 8 символов UUID).
+ * В API-запросах всегда используется полный id.
+ */
+export const shortId = (id: OrderId): string => {
+  const s = String(id)
+  return s.length > 8 ? s.slice(0, 8) : s
+}
+
+/** Время создания: created_at из заказа, иначе — время первой операции по нему в истории. */
+export function orderCreatedAt(order: Order, history: HistoryEntry[]): string | undefined {
+  if (order.created_at) return order.created_at
+  return history.find((h) => String(h.order_id) === String(order.id))?.created_at
+}
+
+/** Заказы от новых к старым. Без времени — сохраняем порядок сервера (сортировка стабильна). */
+export function sortOrdersNewestFirst(orders: Order[], history: HistoryEntry[]): Order[] {
+  const time = (o: Order) => {
+    const t = Date.parse(orderCreatedAt(o, history) ?? '')
+    return Number.isNaN(t) ? -Infinity : t
+  }
+  return [...orders].sort((a, b) => time(b) - time(a))
+}
 
 const money = new Intl.NumberFormat('ru-KZ', {
   style: 'currency',
