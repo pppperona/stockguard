@@ -1,0 +1,20 @@
+[
+  {
+    "sku": "N1",
+    "name": "Блокнот",
+    "physical": 5,
+    "price": 1200
+  },
+  {
+    "sku": "P1",
+    "name": "Набор ручек",
+    "physical": 3,
+    "price": 800
+  },
+  {
+    "sku": "F1",
+    "name": "Папка",
+    "physical": 2,
+    "price": 600
+  }
+]
