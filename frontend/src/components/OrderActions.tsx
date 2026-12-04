@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Loader2Icon } from 'lucide-react'
 import { toast } from 'sonner'
-import { api, ApiError, errorMessage, type Deficit, type ItemsBody, type Order } from '@/api'
-import { DeficitAlert } from '@/components/common'
+import { ApiError, errorMessage, type Deficit, type ItemsBody, type Order } from '@/api'
+import { executeOperation } from '@/api/operations'
+import { DeficitAlert, FieldHint, RetryHint } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -33,7 +34,9 @@ export function IssueDialog({
   const [qty, setQty] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
   const [deficits, setDeficits] = useState<Deficit[] | null>(null)
-  const { run, busy } = useIdempotentAction((body: ItemsBody, key) => api.issueOrder(order.id, body, key))
+  const { run, busy, retryKey } = useIdempotentAction((body: ItemsBody, key) =>
+    executeOperation('issue', order.id, body, key),
+  )
 
   const items = issuable
     .map((i) => ({ sku: i.sku, quantity: parseQty(qty[i.sku] ?? '') }))
@@ -88,7 +91,7 @@ export function IssueDialog({
             const q = parseQty(qty[i.sku] ?? '')
             const bad = Number.isNaN(q) || q > i.reserved
             return (
-              <div key={i.sku} className="grid grid-cols-[1fr_5rem_6rem] items-center gap-2">
+              <div key={i.sku} className="grid grid-cols-[1fr_5rem_6rem] items-center gap-x-2 gap-y-1">
                 <span className="text-sm">
                   <span className="font-mono text-xs text-muted-foreground">{i.sku}</span> {productBySku(i.sku)?.name}
                 </span>
@@ -102,7 +105,13 @@ export function IssueDialog({
                     setQty((s) => ({ ...s, [i.sku]: e.target.value }))
                     setDeficits(null)
                   }}
+                  aria-label={`Выдать ${i.sku}`}
                 />
+                {bad && (
+                  <FieldHint className="col-span-3 text-right">
+                    «Выдать» для {i.sku}: целое число от 0 до {i.reserved}
+                  </FieldHint>
+                )}
               </div>
             )
           })}
@@ -124,6 +133,7 @@ export function IssueDialog({
           />
         )}
         {error && <p className="text-sm text-destructive">{error}</p>}
+        {retryKey && <RetryHint retryKey={retryKey} />}
         <DialogFooter>
           <Button variant="outline" onClick={() => close(false)}>
             Отмена
@@ -149,7 +159,9 @@ export function CancelDialog({
 }) {
   const { refresh } = useStock()
   const [error, setError] = useState<string | null>(null)
-  const { run, busy } = useIdempotentAction((_: null, key: string) => api.cancelOrder(order.id, key))
+  const { run, busy, retryKey } = useIdempotentAction((_: null, key: string) =>
+    executeOperation('cancel', order.id, null, key),
+  )
   const toRelease = order.items.reduce((s, i) => s + i.reserved, 0)
   const issued = order.items.reduce((s, i) => s + i.issued, 0)
 
@@ -177,6 +189,7 @@ export function CancelDialog({
           </DialogDescription>
         </DialogHeader>
         {error && <p className="text-sm text-destructive">{error}</p>}
+        {retryKey && <RetryHint retryKey={retryKey} />}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Не отменять

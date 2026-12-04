@@ -3,6 +3,7 @@ import { BanIcon, PackageCheckIcon } from 'lucide-react'
 import type { OrderId } from '@/api'
 import { StatusBadge } from '@/components/common'
 import { CancelDialog, IssueDialog } from '@/components/OrderActions'
+import { OperationsList } from '@/components/OperationsList'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -75,6 +76,18 @@ export function OrderSheet({ orderId, onClose }: { orderId: OrderId | null; onCl
                     </div>
                   )
                 })}
+              </section>
+
+              <Separator />
+
+              <section className="space-y-3">
+                <div>
+                  <h3 className="text-sm font-semibold">Запросы по заказу</h3>
+                  <p className="text-xs text-muted-foreground">
+                    ID операции = ключ идемпотентности. «Повторить» отправляет тот же запрос — склад не меняется.
+                  </p>
+                </div>
+                <OperationsList orderId={order.id} compact />
               </section>
 
               <Separator />

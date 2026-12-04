@@ -2,9 +2,12 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { NetworkError } from '@/api'
 
 /**
- * Управляет Idempotency-Key по правилам контракта:
- *  - повтор того же действия с тем же телом после сетевого сбоя — тот же ключ;
- *  - новое действие или изменённое тело — новый ключ;
+ * Управляет Idempotency-Key по правилам контракта и кейса:
+ *  - новое действие — новый ключ;
+ *  - после сетевого сбоя / потери ответа исход неизвестен, поэтому ключ УДЕРЖИВАЕТСЯ
+ *    до определённого ответа сервера — даже если менеджер изменил состав.
+ *    Тогда сервер вернёт либо исходный результат (то же тело), либо 409 key_conflict
+ *    (другое тело) — и не создаст дубль заказа;
  *  - после успеха или окончательного ответа сервера ключ сбрасывается.
  */
 export function useIdempotentAction<P, R>(action: (payload: P, key: string) => Promise<R>) {
@@ -12,27 +15,32 @@ export function useIdempotentAction<P, R>(action: (payload: P, key: string) => P
   useLayoutEffect(() => {
     actionRef.current = action
   })
-  const pending = useRef<{ key: string; fingerprint: string } | null>(null)
+  const pending = useRef<string | null>(null)
   const [busy, setBusy] = useState(false)
+  /** Ключ, ожидающий повтора после неопределённого исхода (для отображения в UI). */
+  const [retryKey, setRetryKey] = useState<string | null>(null)
 
   const run = useCallback(async (payload: P): Promise<R> => {
-    const fingerprint = JSON.stringify(payload)
-    if (!pending.current || pending.current.fingerprint !== fingerprint) {
-      pending.current = { key: crypto.randomUUID(), fingerprint }
-    }
+    if (!pending.current) pending.current = crypto.randomUUID()
+    const key = pending.current
     setBusy(true)
     try {
-      const result = await actionRef.current(payload, pending.current.key)
+      const result = await actionRef.current(payload, key)
       pending.current = null
+      setRetryKey(null)
       return result
     } catch (err) {
-      // Ключ сохраняем только при неопределённом исходе (сеть), чтобы повтор был безопасным.
-      if (!(err instanceof NetworkError)) pending.current = null
+      if (err instanceof NetworkError) {
+        setRetryKey(key)
+      } else {
+        pending.current = null
+        setRetryKey(null)
+      }
       throw err
     } finally {
       setBusy(false)
     }
   }, [])
 
-  return { run, busy }
+  return { run, busy, retryKey }
 }

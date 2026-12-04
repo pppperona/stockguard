@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { api, ApiError, apiMode, errorMessage, type OrderId } from '@/api'
+import { clearOperations, setLostResponseArmed, useLostResponseArmed } from '@/api/operations'
 import { CreateOrderDialog } from '@/components/CreateOrderDialog'
 import { OrderSheet } from '@/components/OrderSheet'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -85,6 +86,7 @@ export default function App() {
   const resetDemo = async () => {
     try {
       await api.resetDemo()
+      clearOperations()
       setOpenOrder(null)
       await refresh()
       toast.success('Демо-данные сброшены')
@@ -94,6 +96,8 @@ export default function App() {
       toast.error(errorMessage(err))
     }
   }
+
+  const lostArmed = useLostResponseArmed()
 
   const activeCount = orders.filter((o) => isActive(o.status)).length
   const outCount = products.filter((p) => p.available <= 0).length
@@ -143,6 +147,19 @@ export default function App() {
             <span className={cn('size-2 rounded-full', apiMode === 'mock' ? 'bg-amber-500' : 'bg-emerald-500')} />
             {apiMode === 'mock' ? 'Mock API (backend не подключён)' : 'Backend API'}
           </div>
+          <label className="flex cursor-pointer items-start gap-2 rounded-md border p-2 leading-snug hover:bg-muted/50">
+            <input
+              type="checkbox"
+              className="mt-0.5 accent-amber-600"
+              checked={lostArmed}
+              onChange={(e) => setLostResponseArmed(e.target.checked)}
+            />
+            <span>
+              <span className="font-medium text-foreground">Потерять следующий ответ</span>
+              <br />
+              Запрос выполнится на сервере, но клиент не получит ответ (проверка повтора с тем же ключом)
+            </span>
+          </label>
           {resetAvailable && (
             <Button variant="outline" size="sm" className="w-full" onClick={resetDemo}>
               <RotateCcwIcon /> Сбросить демо-данные
@@ -197,7 +214,11 @@ export default function App() {
           setOpenOrder(o.id)
         }}
       />
-      <OrderSheet orderId={openOrder} onClose={() => setOpenOrder(null)} />
+      {/* Карточка закрывается, если заказа больше нет (например, после сброса склада в другой вкладке). */}
+      <OrderSheet
+        orderId={openOrder !== null && orders.some((o) => String(o.id) === String(openOrder)) ? openOrder : null}
+        onClose={() => setOpenOrder(null)}
+      />
     </div>
   )
 }

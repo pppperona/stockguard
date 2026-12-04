@@ -1,5 +1,6 @@
 import { AlertTriangleIcon, BoxesIcon, ClipboardListIcon, LockIcon, PackageIcon, XIcon } from 'lucide-react'
 import { DeficitTable, StockBar } from '@/components/common'
+import { ReserveReconciliation } from '@/components/ReserveReconciliation'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -153,6 +154,7 @@ export function OverviewPage() {
           </Table>
         </CardContent>
       </Card>
+      <ReserveReconciliation />
     </div>
   )
 }

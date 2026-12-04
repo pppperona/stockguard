@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { AlertTriangleIcon, CheckCircle2Icon, Loader2Icon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
-import { api, ApiError, errorMessage, type Deficit, type ItemsBody, type Order } from '@/api'
-import { DeficitAlert } from '@/components/common'
+import { executeOperation } from '@/api/operations'
+import { ApiError, errorMessage, type Deficit, type ItemsBody, type Order } from '@/api'
+import { DeficitAlert, FieldHint, RetryHint } from '@/components/common'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -45,7 +46,9 @@ export function CreateOrderDialog({
   const [deficits, setDeficits] = useState<Deficit[] | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const { run, busy } = useIdempotentAction((body: ItemsBody, key) => api.createOrder(body, key))
+  const { run, busy, retryKey } = useIdempotentAction((body: ItemsBody, key) =>
+    executeOperation('reserve', undefined, body, key),
+  )
 
   const reset = () => {
     setLines([newLine()])
@@ -134,9 +137,10 @@ export function CreateOrderDialog({
           {lines.map((line) => {
             const p = line.sku ? productBySku(line.sku) : undefined
             const qty = parseQty(line.quantity)
-            const badQty = line.quantity !== '' && (!Number.isInteger(qty) || qty <= 0)
+            const badQty = (line.quantity !== '' || line.sku !== null) && (!Number.isInteger(qty) || qty <= 0)
+            const lineNo = lines.indexOf(line) + 1
             return (
-              <div key={line.uid} className="grid grid-cols-[1fr_7rem_6rem_2rem] items-center gap-2">
+              <div key={line.uid} className="grid grid-cols-[1fr_7rem_6rem_2rem] items-center gap-x-2 gap-y-1">
                 <Select items={productItems} value={line.sku} onValueChange={(v) => update(line.uid, { sku: v as string | null })}>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Выберите товар" />
@@ -154,6 +158,7 @@ export function CreateOrderDialog({
                 <Input
                   inputMode="numeric"
                   value={line.quantity}
+                  aria-label={`Количество, строка ${lineNo}`}
                   aria-invalid={badQty || undefined}
                   onChange={(e) => update(line.uid, { quantity: e.target.value })}
                 />
@@ -174,6 +179,11 @@ export function CreateOrderDialog({
                 >
                   <Trash2Icon />
                 </Button>
+                {badQty && (
+                  <FieldHint className="col-start-2 col-span-3">
+                    Строка {lineNo}, «Количество»: введите целое число больше 0
+                  </FieldHint>
+                )}
               </div>
             )
           })}
@@ -217,6 +227,7 @@ export function CreateOrderDialog({
 
         {deficits && <DeficitAlert deficits={deficits} />}
         {error && <p className="text-sm text-destructive">{error}</p>}
+        {retryKey && <RetryHint retryKey={retryKey} />}
 
         <DialogFooter>
           {expectedShortage && !deficits && (

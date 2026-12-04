@@ -48,7 +48,7 @@ export const formatDateTime = (iso: string) => {
 export const formatDelta = (v: number) => (v > 0 ? `+${v}` : String(v))
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
-  reserved: 'Зарезервирован',
+  reserved: 'В резерве',
   partially_issued: 'Частично выдан',
   issued: 'Выдан',
   cancelled: 'Отменён',

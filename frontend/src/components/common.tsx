@@ -1,5 +1,6 @@
-import { AlertTriangleIcon } from 'lucide-react'
+import { AlertTriangleIcon, RotateCwIcon } from 'lucide-react'
 import type { Deficit, OrderStatus } from '@/api'
+import { useOperations } from '@/api/operations'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { STATUS_LABEL } from '@/lib/format'
@@ -90,6 +91,27 @@ export function DeficitAlert({
       <AlertDescription>
         {description}
         <DeficitTable deficits={deficits} availableLabel={availableLabel} />
+      </AlertDescription>
+    </Alert>
+  )
+}
+
+/** Текст под полем: что именно исправить. */
+export function FieldHint({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <p className={cn('text-xs text-destructive', className)}>{children}</p>
+}
+
+/** Подсказка после неопределённого исхода (сеть / потерянный ответ): повтор уйдёт с тем же ключом. */
+export function RetryHint({ retryKey }: { retryKey: string }) {
+  const label = useOperations().find((r) => r.key === retryKey)?.label
+  return (
+    <Alert className="border-amber-300 bg-amber-50 text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
+      <RotateCwIcon />
+      <AlertTitle>Ответ не получен — исход неизвестен</AlertTitle>
+      <AlertDescription className="text-amber-900/80 dark:text-amber-200/80">
+        Нажмите кнопку ещё раз: запрос уйдёт с тем же ключом{' '}
+        <span className="font-mono font-semibold">{label ?? retryKey.slice(0, 8)}</span>. Сервер вернёт прежний
+        результат и не изменит склад повторно. Если изменить состав — сервер сообщит о конфликте ключа.
       </AlertDescription>
     </Alert>
   )

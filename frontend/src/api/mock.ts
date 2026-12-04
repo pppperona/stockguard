@@ -7,7 +7,9 @@
 //    409 state_conflict / key_conflict, 404 not_found, 422 unknown_sku / validation_error (с detail);
 //  - Idempotency-Key: тот же ключ + та же операция/тело -> исходный ответ, иначе 409 key_conflict.
 // Сообщения намеренно на английском, как у backend: UI переводит их по коду.
-// Состояние хранится в localStorage, чтобы демо переживало перезагрузку страницы.
+// Состояние хранится в localStorage (переживает перезагрузку) и общее для всех вкладок:
+// каждый запрос читает свежее состояние, а запись идёт под межвкладочной блокировкой
+// (Web Locks API) — два «менеджера» в двух вкладках не затирают изменения друг друга.
 
 import seedProducts from '../../../data/products.json'
 import { ApiError } from './errors'
@@ -75,6 +77,20 @@ function load(): MockState {
 
 let state: MockState = load()
 
+/** Свежее состояние из общего хранилища (его могла изменить другая вкладка). */
+function fresh(): MockState {
+  state = load()
+  return state
+}
+
+/** Критическая секция для всех вкладок: чтение → проверка → запись выполняются атомарно. */
+function withLock<T>(fn: () => T | Promise<T>): Promise<T> {
+  if (typeof navigator !== 'undefined' && navigator.locks) {
+    return navigator.locks.request('stockguard-mock-warehouse', async () => fn())
+  }
+  return Promise.resolve().then(fn)
+}
+
 function save() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
 }
@@ -138,6 +154,16 @@ async function mutate(
   fn: (draft: MockState) => Order,
 ): Promise<Order> {
   await delay()
+  return withLock(() => mutateLocked(key, operation, payload, fn))
+}
+
+function mutateLocked(
+  key: string,
+  operation: string,
+  payload: unknown,
+  fn: (draft: MockState) => Order,
+): Order {
+  fresh()
   if (!key) {
     throw validationError([{ loc: ['header', 'Idempotency-Key'], msg: 'Field required', type: 'missing' }])
   }
@@ -168,18 +194,18 @@ const assertActive = (order: Order) => {
 export const mockApi: StockGuardApi = {
   async getProducts() {
     await delay()
-    return [...state.products].sort((a, b) => a.sku.localeCompare(b.sku)).map(toProduct)
+    return [...fresh().products].sort((a, b) => a.sku.localeCompare(b.sku)).map(toProduct)
   },
 
   async getOrders() {
     await delay()
     // Как у backend после правки: от новых к старым.
-    return clone(state.orders).sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
+    return clone(fresh().orders).sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))
   },
 
   async getOrder(id) {
     await delay()
-    return clone(findOrder(state, id))
+    return clone(findOrder(fresh(), id))
   },
 
   async createOrder(body, key) {
@@ -261,12 +287,14 @@ export const mockApi: StockGuardApi = {
 
   async getHistory() {
     await delay()
-    return clone(state.history)
+    return clone(fresh().history)
   },
 
   async resetDemo() {
     await delay()
-    state = initialState()
-    save()
+    await withLock(() => {
+      state = initialState()
+      save()
+    })
   },
 }

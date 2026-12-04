@@ -20,6 +20,9 @@ interface StockContextValue {
   productBySku: (sku: string) => Product | undefined
 }
 
+/** Период автообновления данных, мс. */
+const POLL_MS = 3000
+
 const StockContext = createContext<StockContextValue | null>(null)
 
 export function StockProvider({ children }: { children: ReactNode }) {
@@ -46,6 +49,27 @@ export function StockProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void refresh()
+  }, [refresh])
+
+  // Несколько менеджеров (вкладок/сеансов) работают с одним складом:
+  // подтягиваем чужие изменения периодически, при возврате на вкладку и при записи mock в другой вкладке.
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+    const id = window.setInterval(tick, POLL_MS)
+    const onStorage = (e: StorageEvent) => {
+      if (e.key?.startsWith('stockguard.mock')) void refresh()
+    }
+    window.addEventListener('focus', tick)
+    document.addEventListener('visibilitychange', tick)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.clearInterval(id)
+      window.removeEventListener('focus', tick)
+      document.removeEventListener('visibilitychange', tick)
+      window.removeEventListener('storage', onStorage)
+    }
   }, [refresh])
 
   const recordDeficits = useCallback((deficits: Deficit[]) => {
