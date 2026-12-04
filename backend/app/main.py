@@ -8,6 +8,8 @@ from typing import Annotated
 
 from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, StrictInt
 from sqlalchemy import create_engine, text
@@ -48,6 +50,16 @@ class Problem(Exception):
 @app.exception_handler(Problem)
 async def problem_handler(request: Request, exc: Problem):
     return JSONResponse(status_code=exc.status, content=exc.body)
+
+@app.exception_handler(RequestValidationError)
+async def validation_handler(request: Request, exc: RequestValidationError):
+    detail = jsonable_encoder(exc.errors(), exclude={"ctx", "input"})
+    return JSONResponse(status_code=422, content={
+        "code": "validation_error",
+        "message": "Invalid request fields",
+        "detail": detail,
+        "deficits": [],
+    })
 
 class Item(BaseModel):
     sku: str = Field(min_length=1)
@@ -105,7 +117,7 @@ def list_products():
 @app.get("/api/orders")
 def list_orders():
     with engine.connect() as c:
-        return list(c.execute(text("SELECT body FROM orders ORDER BY id")).scalars())
+        return list(c.execute(text("SELECT body FROM orders ORDER BY (body->>'created_at') DESC NULLS LAST, id")).scalars())
 
 @app.get("/api/orders/{oid}")
 def order_detail(oid: str):
@@ -126,7 +138,7 @@ def reserve(body: Items, key: Key):
                 deficits.append({"sku":sku,"requested":q,"available":a,"shortage":q-a})
         if deficits:
             raise Problem(409,"insufficient_stock","Not enough available stock",deficits)
-        order = {"id":str(uuid.uuid4()),"status":"reserved","total":sum(q*stock[s]["price"] for s,q in quantities.items()),"items":[{"sku":s,"quantity":q,"issued":0,"reserved":q,"unit_price":stock[s]["price"]} for s,q in quantities.items()]}
+        order = {"id":str(uuid.uuid4()),"status":"reserved","created_at":datetime.now(timezone.utc).isoformat(),"total":sum(q*stock[s]["price"] for s,q in quantities.items()),"items":[{"sku":s,"quantity":q,"issued":0,"reserved":q,"unit_price":stock[s]["price"]} for s,q in quantities.items()]}
         changes = [change(c,s,0,q) for s,q in quantities.items()]
         save_order(c,order)
         log(c,order["id"],"reserve",changes)
