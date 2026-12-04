@@ -1,0 +1,785 @@
+[
+  {
+    "mode": "A",
+    "control": "CTL-1 Контрольный прогон X/Y (с. 16)",
+    "passed": false,
+    "checks": [
+      {
+        "name": "X подтверждён",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "сумма X = 5 200 тг",
+        "passed": true,
+        "detail": "5200"
+      },
+      {
+        "name": "после X доступно N1=2, P1=1",
+        "passed": true,
+        "detail": "{'N1': 2, 'P1': 1, 'F1': 2}"
+      },
+      {
+        "name": "физический остаток прежний",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 3, 'F1': 2}"
+      },
+      {
+        "name": "Y отклонён: не хватает 1 × P1",
+        "passed": false,
+        "detail": "HTTP 201 {'id': 2, 'status': 'reserved', 'total': 2200, 'items': [{'sku': 'F1', 'quantity': 1, 'issued': 0, 'reserved': 1, 'unit_price': 600}, {'sku': 'P1', 'quantity': 2, 'issued': 0, 'reserved': 2, 'unit_price': 800}]}"
+      },
+      {
+        "name": "у F1 доступны обе единицы",
+        "passed": false,
+        "detail": "{'N1': 2, 'P1': -1, 'F1': 1}"
+      },
+      {
+        "name": "отмена X",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после отмены X доступны исходные количества",
+        "passed": false,
+        "detail": "{'N1': 5, 'P1': 1, 'F1': 1}"
+      },
+      {
+        "name": "Y подтверждён",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "выдача Y",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "второе нажатие ничего не меняет",
+        "passed": false,
+        "detail": "HTTP 409"
+      },
+      {
+        "name": "на складе N1=5, P1=1, F1=1",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 1, 'F1': 1}"
+      },
+      {
+        "name": "резервы нулевые",
+        "passed": false,
+        "detail": "{'N1': 0, 'P1': 2, 'F1': 1}"
+      }
+    ]
+  },
+  {
+    "mode": "A",
+    "control": "CTL-2 Частичная выдача E1 и отмена (с. 16)",
+    "passed": false,
+    "checks": [
+      {
+        "name": "X подтверждён",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "E1 выполнена",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после E1: на складе N1=4, P1=2",
+        "passed": true,
+        "detail": "{'N1': 4, 'P1': 2, 'F1': 2}"
+      },
+      {
+        "name": "после E1: в резерве X N1=2, P1=1",
+        "passed": true,
+        "detail": "{'N1': 2, 'P1': 1}"
+      },
+      {
+        "name": "повтор E1 возвращает исходный ответ (200)",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после повтора E1: на складе N1=4, P1=2",
+        "passed": false,
+        "detail": "{'N1': 3, 'P1': 1, 'F1': 2}"
+      },
+      {
+        "name": "после повтора E1: в резерве X N1=2, P1=1",
+        "passed": false,
+        "detail": "{'N1': 1, 'P1': 0}"
+      },
+      {
+        "name": "отмена остатка",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после отмены резерв нулевой",
+        "passed": true,
+        "detail": "{'N1': 0, 'P1': 0, 'F1': 0}"
+      },
+      {
+        "name": "доступны 4 × N1, 2 × P1, 2 × F1",
+        "passed": false,
+        "detail": "{'N1': 3, 'P1': 1, 'F1': 2}"
+      },
+      {
+        "name": "после отмены: история объясняет остатки",
+        "passed": false,
+        "detail": "история не ведётся"
+      }
+    ]
+  },
+  {
+    "mode": "A",
+    "control": "CTL-3 Гонка, первым X (с. 17)",
+    "passed": false,
+    "checks": [
+      {
+        "name": "успешен ровно один заказ",
+        "passed": false,
+        "detail": {
+          "X": 201,
+          "Y": 201
+        }
+      },
+      {
+        "name": "успешен первый (X)",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "доступно {'N1': 1, 'P1': 2, 'F1': 2}",
+        "passed": false,
+        "detail": "{'N1': -2, 'P1': 2, 'F1': 1}"
+      },
+      {
+        "name": "физические остатки прежние",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 3, 'F1': 2}"
+      },
+      {
+        "name": "отклонённый Y не оставил резерва",
+        "passed": false,
+        "detail": "заказов 2"
+      }
+    ]
+  },
+  {
+    "mode": "A",
+    "control": "CTL-4 Гонка, первым Y (с. 17)",
+    "passed": false,
+    "checks": [
+      {
+        "name": "успешен ровно один заказ",
+        "passed": false,
+        "detail": {
+          "Y": 201,
+          "X": 201
+        }
+      },
+      {
+        "name": "успешен первый (Y)",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "доступно {'N1': 2, 'P1': 3, 'F1': 1}",
+        "passed": false,
+        "detail": "{'N1': -2, 'P1': 2, 'F1': 1}"
+      },
+      {
+        "name": "физические остатки прежние",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 3, 'F1': 2}"
+      },
+      {
+        "name": "отклонённый X не оставил резерва",
+        "passed": false,
+        "detail": "заказов 2"
+      }
+    ]
+  },
+  {
+    "mode": "A",
+    "control": "CTL-5 Гонка по общему сигналу (с. 17)",
+    "passed": false,
+    "checks": [
+      {
+        "name": "успешен ровно один заказ",
+        "passed": false,
+        "detail": {
+          "Y": 201,
+          "X": 201
+        }
+      },
+      {
+        "name": "доступно как при одном из порядков",
+        "passed": false,
+        "detail": "{'N1': -2, 'P1': 2, 'F1': 1}"
+      },
+      {
+        "name": "физические остатки прежние",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 3, 'F1': 2}"
+      }
+    ]
+  },
+  {
+    "mode": "A",
+    "control": "CTL-6 Потерянное подтверждение (с. 17)",
+    "passed": false,
+    "checks": [
+      {
+        "name": "первый запрос успешен",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "повтор возвращает прежний ID",
+        "passed": false,
+        "detail": "HTTP 201 id 2"
+      },
+      {
+        "name": "склад не изменился",
+        "passed": false,
+        "detail": "{'N1': {'physical': 5, 'reserved': 8, 'available': -3}, 'P1': {'physical': 3, 'reserved': 2, 'available': 1}, 'F1': {'physical': 2, 'reserved': 0, 'available': 2}}"
+      },
+      {
+        "name": "другой состав с тем же ключом -> конфликт 409",
+        "passed": false,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "резерв каждого SKU = сумма активных резервов заказов",
+        "passed": true,
+        "detail": "{'N1': 9, 'P1': 2, 'F1': 0} vs {'N1': 9, 'P1': 2, 'F1': 0}"
+      }
+    ]
+  },
+  {
+    "mode": "B",
+    "control": "CTL-1 Контрольный прогон X/Y (с. 16)",
+    "passed": false,
+    "checks": [
+      {
+        "name": "X подтверждён",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "сумма X = 5 200 тг",
+        "passed": true,
+        "detail": "5200"
+      },
+      {
+        "name": "после X доступно N1=2, P1=1",
+        "passed": true,
+        "detail": "{'N1': 2, 'P1': 1, 'F1': 2}"
+      },
+      {
+        "name": "физический остаток прежний",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 3, 'F1': 2}"
+      },
+      {
+        "name": "Y отклонён: не хватает 1 × P1",
+        "passed": true,
+        "detail": "HTTP 409 {'code': 'insufficient_stock', 'deficits': [{'sku': 'P1', 'requested': 2, 'available': 1, 'shortage': 1}]}"
+      },
+      {
+        "name": "у F1 доступны обе единицы",
+        "passed": true,
+        "detail": "{'N1': 2, 'P1': 1, 'F1': 2}"
+      },
+      {
+        "name": "отмена X",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после отмены X доступны исходные количества",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 3, 'F1': 2}"
+      },
+      {
+        "name": "Y подтверждён",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "выдача Y",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "второе нажатие ничего не меняет",
+        "passed": false,
+        "detail": "HTTP 409"
+      },
+      {
+        "name": "на складе N1=5, P1=1, F1=1",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 1, 'F1': 1}"
+      },
+      {
+        "name": "резервы нулевые",
+        "passed": true,
+        "detail": "{'N1': 0, 'P1': 0, 'F1': 0}"
+      }
+    ]
+  },
+  {
+    "mode": "B",
+    "control": "CTL-2 Частичная выдача E1 и отмена (с. 16)",
+    "passed": false,
+    "checks": [
+      {
+        "name": "X подтверждён",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "E1 выполнена",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после E1: на складе N1=4, P1=2",
+        "passed": true,
+        "detail": "{'N1': 4, 'P1': 2, 'F1': 2}"
+      },
+      {
+        "name": "после E1: в резерве X N1=2, P1=1",
+        "passed": true,
+        "detail": "{'N1': 2, 'P1': 1}"
+      },
+      {
+        "name": "повтор E1 возвращает исходный ответ (200)",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после повтора E1: на складе N1=4, P1=2",
+        "passed": false,
+        "detail": "{'N1': 3, 'P1': 1, 'F1': 2}"
+      },
+      {
+        "name": "после повтора E1: в резерве X N1=2, P1=1",
+        "passed": false,
+        "detail": "{'N1': 1, 'P1': 0}"
+      },
+      {
+        "name": "отмена остатка",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после отмены резерв нулевой",
+        "passed": true,
+        "detail": "{'N1': 0, 'P1': 0, 'F1': 0}"
+      },
+      {
+        "name": "доступны 4 × N1, 2 × P1, 2 × F1",
+        "passed": false,
+        "detail": "{'N1': 3, 'P1': 1, 'F1': 2}"
+      },
+      {
+        "name": "после отмены: история объясняет остатки",
+        "passed": false,
+        "detail": "история не ведётся"
+      }
+    ]
+  },
+  {
+    "mode": "B",
+    "control": "CTL-3 Гонка, первым X (с. 17)",
+    "passed": true,
+    "checks": [
+      {
+        "name": "успешен ровно один заказ",
+        "passed": true,
+        "detail": {
+          "X": 201,
+          "Y": 409
+        }
+      },
+      {
+        "name": "успешен первый (X)",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "доступно {'N1': 1, 'P1': 2, 'F1': 2}",
+        "passed": true,
+        "detail": "{'N1': 1, 'P1': 2, 'F1': 2}"
+      },
+      {
+        "name": "физические остатки прежние",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 3, 'F1': 2}"
+      },
+      {
+        "name": "отклонённый Y не оставил резерва",
+        "passed": true,
+        "detail": "заказов 1"
+      }
+    ]
+  },
+  {
+    "mode": "B",
+    "control": "CTL-4 Гонка, первым Y (с. 17)",
+    "passed": true,
+    "checks": [
+      {
+        "name": "успешен ровно один заказ",
+        "passed": true,
+        "detail": {
+          "Y": 201,
+          "X": 409
+        }
+      },
+      {
+        "name": "успешен первый (Y)",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "доступно {'N1': 2, 'P1': 3, 'F1': 1}",
+        "passed": true,
+        "detail": "{'N1': 2, 'P1': 3, 'F1': 1}"
+      },
+      {
+        "name": "физические остатки прежние",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 3, 'F1': 2}"
+      },
+      {
+        "name": "отклонённый X не оставил резерва",
+        "passed": true,
+        "detail": "заказов 1"
+      }
+    ]
+  },
+  {
+    "mode": "B",
+    "control": "CTL-5 Гонка по общему сигналу (с. 17)",
+    "passed": false,
+    "checks": [
+      {
+        "name": "успешен ровно один заказ",
+        "passed": false,
+        "detail": {
+          "X": 201,
+          "Y": 201
+        }
+      },
+      {
+        "name": "доступно как при одном из порядков",
+        "passed": false,
+        "detail": "{'N1': -2, 'P1': 2, 'F1': 1}"
+      },
+      {
+        "name": "физические остатки прежние",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 3, 'F1': 2}"
+      }
+    ]
+  },
+  {
+    "mode": "B",
+    "control": "CTL-6 Потерянное подтверждение (с. 17)",
+    "passed": false,
+    "checks": [
+      {
+        "name": "первый запрос успешен",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "повтор возвращает прежний ID",
+        "passed": false,
+        "detail": "HTTP 409 id None"
+      },
+      {
+        "name": "склад не изменился",
+        "passed": true,
+        "detail": "{'N1': {'physical': 5, 'reserved': 4, 'available': 1}, 'P1': {'physical': 3, 'reserved': 1, 'available': 2}, 'F1': {'physical': 2, 'reserved': 0, 'available': 2}}"
+      },
+      {
+        "name": "другой состав с тем же ключом -> конфликт 409",
+        "passed": false,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "резерв каждого SKU = сумма активных резервов заказов",
+        "passed": true,
+        "detail": "{'N1': 5, 'P1': 1, 'F1': 0} vs {'N1': 5, 'P1': 1, 'F1': 0}"
+      }
+    ]
+  },
+  {
+    "mode": "C",
+    "control": "CTL-1 Контрольный прогон X/Y (с. 16)",
+    "passed": true,
+    "checks": [
+      {
+        "name": "X подтверждён",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "сумма X = 5 200 тг",
+        "passed": true,
+        "detail": "5200"
+      },
+      {
+        "name": "после X доступно N1=2, P1=1",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 2, 'P1': 1}"
+      },
+      {
+        "name": "физический остаток прежний",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 5, 'P1': 3}"
+      },
+      {
+        "name": "Y отклонён: не хватает 1 × P1",
+        "passed": true,
+        "detail": "HTTP 409 {'code': 'insufficient_stock', 'message': 'Not enough available stock', 'deficits': [{'sku': 'P1', 'requested': 2, 'available': 1, 'shortage': 1}]}"
+      },
+      {
+        "name": "у F1 доступны обе единицы",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 2, 'P1': 1}"
+      },
+      {
+        "name": "отмена X",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после отмены X доступны исходные количества",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 5, 'P1': 3}"
+      },
+      {
+        "name": "Y подтверждён",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "выдача Y",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "второе нажатие ничего не меняет",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "на складе N1=5, P1=1, F1=1",
+        "passed": true,
+        "detail": "{'F1': 1, 'N1': 5, 'P1': 1}"
+      },
+      {
+        "name": "резервы нулевые",
+        "passed": true,
+        "detail": "{'F1': 0, 'N1': 0, 'P1': 0}"
+      }
+    ]
+  },
+  {
+    "mode": "C",
+    "control": "CTL-2 Частичная выдача E1 и отмена (с. 16)",
+    "passed": true,
+    "checks": [
+      {
+        "name": "X подтверждён",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "E1 выполнена",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после E1: на складе N1=4, P1=2",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 4, 'P1': 2}"
+      },
+      {
+        "name": "после E1: в резерве X N1=2, P1=1",
+        "passed": true,
+        "detail": "{'N1': 2, 'P1': 1}"
+      },
+      {
+        "name": "повтор E1 возвращает исходный ответ (200)",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после повтора E1: на складе N1=4, P1=2",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 4, 'P1': 2}"
+      },
+      {
+        "name": "после повтора E1: в резерве X N1=2, P1=1",
+        "passed": true,
+        "detail": "{'N1': 2, 'P1': 1}"
+      },
+      {
+        "name": "отмена остатка",
+        "passed": true,
+        "detail": "HTTP 200"
+      },
+      {
+        "name": "после отмены резерв нулевой",
+        "passed": true,
+        "detail": "{'F1': 0, 'N1': 0, 'P1': 0}"
+      },
+      {
+        "name": "доступны 4 × N1, 2 × P1, 2 × F1",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 4, 'P1': 2}"
+      },
+      {
+        "name": "после отмены: история объясняет остатки",
+        "passed": true,
+        "detail": "дельты {'N1': [-1, 0], 'P1': [-1, 0], 'F1': [0, 0]}"
+      }
+    ]
+  },
+  {
+    "mode": "C",
+    "control": "CTL-3 Гонка, первым X (с. 17)",
+    "passed": true,
+    "checks": [
+      {
+        "name": "успешен ровно один заказ",
+        "passed": true,
+        "detail": {
+          "X": 201,
+          "Y": 409
+        }
+      },
+      {
+        "name": "успешен первый (X)",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "доступно {'N1': 1, 'P1': 2, 'F1': 2}",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 1, 'P1': 2}"
+      },
+      {
+        "name": "физические остатки прежние",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 5, 'P1': 3}"
+      },
+      {
+        "name": "отклонённый Y не оставил резерва",
+        "passed": true,
+        "detail": "заказов 1"
+      }
+    ]
+  },
+  {
+    "mode": "C",
+    "control": "CTL-4 Гонка, первым Y (с. 17)",
+    "passed": true,
+    "checks": [
+      {
+        "name": "успешен ровно один заказ",
+        "passed": true,
+        "detail": {
+          "Y": 201,
+          "X": 409
+        }
+      },
+      {
+        "name": "успешен первый (Y)",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "доступно {'N1': 2, 'P1': 3, 'F1': 1}",
+        "passed": true,
+        "detail": "{'F1': 1, 'N1': 2, 'P1': 3}"
+      },
+      {
+        "name": "физические остатки прежние",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 5, 'P1': 3}"
+      },
+      {
+        "name": "отклонённый X не оставил резерва",
+        "passed": true,
+        "detail": "заказов 1"
+      }
+    ]
+  },
+  {
+    "mode": "C",
+    "control": "CTL-5 Гонка по общему сигналу (с. 17)",
+    "passed": true,
+    "checks": [
+      {
+        "name": "успешен ровно один заказ",
+        "passed": true,
+        "detail": {
+          "Y": 201,
+          "X": 409
+        }
+      },
+      {
+        "name": "доступно как при одном из порядков",
+        "passed": true,
+        "detail": "{'F1': 1, 'N1': 2, 'P1': 3}"
+      },
+      {
+        "name": "физические остатки прежние",
+        "passed": true,
+        "detail": "{'F1': 2, 'N1': 5, 'P1': 3}"
+      }
+    ]
+  },
+  {
+    "mode": "C",
+    "control": "CTL-6 Потерянное подтверждение (с. 17)",
+    "passed": true,
+    "checks": [
+      {
+        "name": "первый запрос успешен",
+        "passed": true,
+        "detail": "HTTP 201"
+      },
+      {
+        "name": "повтор возвращает прежний ID",
+        "passed": true,
+        "detail": "HTTP 201 id 7ad1c0e8-7980-446c-abd8-f1480021ba32"
+      },
+      {
+        "name": "склад не изменился",
+        "passed": true,
+        "detail": "{'F1': {'physical': 2, 'reserved': 0, 'available': 2}, 'N1': {'physical': 5, 'reserved': 4, 'available': 1}, 'P1': {'physical': 3, 'reserved': 1, 'available': 2}}"
+      },
+      {
+        "name": "другой состав с тем же ключом -> конфликт 409",
+        "passed": true,
+        "detail": "HTTP 409"
+      },
+      {
+        "name": "резерв каждого SKU = сумма активных резервов заказов",
+        "passed": true,
+        "detail": "{'F1': 0, 'N1': 4, 'P1': 1} vs {'F1': 0, 'N1': 4, 'P1': 1}"
+      }
+    ]
+  }
+]
