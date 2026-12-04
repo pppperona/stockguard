@@ -15,6 +15,23 @@ npm run build      # проверка типов + production-сборка
 npm run lint
 ```
 
+## Запуск всего проекта в Docker (база + backend + фронтенд)
+
+Нужен Docker Desktop. Команды выполняются из **корня репозитория**, где одновременно есть
+`docker-compose.yml` (backend) и папка `frontend/`:
+
+```bash
+docker compose -f docker-compose.yml -f frontend/docker-compose.frontend.yml up --build
+```
+
+- Сайт: http://localhost:8080
+- API напрямую (Swagger): http://localhost:8000/docs
+
+Как это устроено: `frontend/Dockerfile` собирает Vite в режиме `http`, nginx (`frontend/nginx.conf`)
+раздаёт сайт и проксирует `/api/*` в сервис `backend:8000`. Контекст сборки — корень репозитория,
+потому что фронтенд берёт `data/products.json`. Остановить: `docker compose ... down`;
+сбросить базу: `docker compose ... down -v`.
+
 ## Режимы API
 
 | Переменная | Значение | Описание |

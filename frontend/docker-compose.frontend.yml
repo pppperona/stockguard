@@ -1,0 +1,22 @@
+# Дополнение к корневому docker-compose.yml: добавляет фронтенд.
+# Запуск из КОРНЯ репозитория (пути считаются от первого файла):
+#
+#   docker compose -f docker-compose.yml -f frontend/docker-compose.frontend.yml up --build
+#
+# Сайт: http://localhost:8080   (API доступно через тот же адрес: /api/...)
+#
+# Этот блок можно перенести прямо в docker-compose.yml в раздел services —
+# тогда хватит обычного `docker compose up --build`.
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_MODE: http
+        # backend запущен с DEMO_MODE=1 — показываем кнопку «Сбросить демо-данные»
+        VITE_DEMO_RESET: '1'
+    ports:
+      - '127.0.0.1:8080:80'
+    depends_on:
+      - backend
