@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>StockGuard — презентация</title>
+<style>
+  @page { size: 1920px 1080px; margin: 0; }
+  :root {
+    --ink: #0f172a; --muted: #5b6474; --line: #e2e8f0; --soft: #f5f7fa;
+    --green: #059669; --green-soft: #e7f6f0; --sky: #0369a1; --sky-soft: #e6f1f8;
+    --amber: #b45309; --amber-soft: #fdf3e2; --rose: #be123c; --rose-soft: #fcebef;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body { font-family: "Segoe UI", "Segoe UI Variable Text", Arial, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .slide { width: 1920px; height: 1080px; position: relative; overflow: hidden; page-break-after: always; break-after: page; padding: 84px 110px 90px; display: flex; flex-direction: column; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .kicker { font-size: 24px; letter-spacing: .14em; text-transform: uppercase; color: var(--green); font-weight: 600; }
+  h1 { font-size: 64px; line-height: 1.08; font-weight: 700; letter-spacing: -.01em; margin-top: 14px; }
+  h2 { font-size: 34px; font-weight: 600; }
+  p, li { font-size: 30px; line-height: 1.4; }
+  .muted { color: var(--muted); }
+  .foot { position: absolute; left: 110px; right: 110px; bottom: 36px; display: flex; justify-content: space-between; font-size: 20px; color: #94a3b8; }
+  .mono { font-family: "Cascadia Mono", Consolas, monospace; }
+  .shot { border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 60px -24px rgba(15,23,42,.35); display: block; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); font-size: 27px; vertical-align: top; }
+  th { font-size: 22px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ok { color: var(--green); font-weight: 600; }
+  .bad { color: var(--rose); font-weight: 600; }
+  .crop { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 60px -24px rgba(15,23,42,.35); background: #fff; }
+  .crop img { position: absolute; max-width: none; }
+  .pill { display: inline-block; padding: 4px 14px; border-radius: 999px; font-size: 22px; font-weight: 600; }
+
+  /* 1 — title */
+  .s1 { padding: 0; flex-direction: row; }
+  .s1 .left { width: 860px; padding: 110px 70px 90px 110px; display: flex; flex-direction: column; }
+  .s1 h1 { font-size: 118px; margin-top: 26px; }
+  .s1 .lead { font-size: 38px; line-height: 1.3; margin-top: 26px; }
+  .s1 .team { margin-top: auto; }
+  .s1 .team div { font-size: 23px; line-height: 1.55; white-space: nowrap; }
+  .s1 .team b { font-weight: 600; }
+  .s1 .right { flex: 1; background: linear-gradient(160deg, #eef7f3 0%, #e8f0f7 100%); display: flex; align-items: center; justify-content: flex-start; padding-left: 60px; }
+  .s1 .right img { width: 1180px; }
+  .badge { display: inline-flex; align-items: center; gap: 14px; }
+  .logo { width: 64px; height: 64px; border-radius: 16px; background: var(--ink); color: #fff; display: grid; place-items: center; }
+
+  /* 2 — problem */
+  .risks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 48px; }
+  .risk { border-radius: 20px; padding: 34px 34px 30px; background: var(--soft); }
+  .risk .n { font-size: 22px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .risk h2 { margin-top: 12px; }
+  .risk p { font-size: 26px; margin-top: 12px; color: #334155; }
+  .r1 { background: var(--rose-soft); } .r1 .n { color: var(--rose); }
+  .r2 { background: var(--amber-soft); } .r2 .n { color: var(--amber); }
+  .r3 { background: var(--sky-soft); } .r3 .n { color: var(--sky); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 52px; align-items: start; }
+  .formula { font-size: 36px; white-space: nowrap; font-weight: 600; padding: 30px 36px; border: 2px solid var(--green); border-radius: 20px; color: var(--ink); }
+  .formula small { display: block; font-size: 24px; font-weight: 400; color: var(--muted); margin-top: 10px; }
+
+  /* 3 — features */
+  .feat { display: grid; grid-template-columns: 760px 1fr; gap: 56px; margin-top: 40px; flex: 1; }
+  .feat ul { list-style: none; }
+  .feat li { font-size: 26px; line-height: 1.35; padding: 15px 0 15px 44px; position: relative; border-bottom: 1px solid var(--line); }
+  .feat li:last-child { border-bottom: 0; }
+  .feat li::before { content: ""; position: absolute; left: 4px; top: 25px; width: 18px; height: 18px; border-radius: 50%; background: var(--green); }
+  .feat li b { font-weight: 600; }
+  .feat .pics { position: relative; }
+  .feat .pics img { position: absolute; }
+
+  /* 4 — architecture */
+  .arch { display: grid; grid-template-columns: 560px 1fr; gap: 70px; margin-top: 44px; }
+  .stack { display: flex; flex-direction: column; align-items: stretch; }
+  .box { border-radius: 18px; padding: 22px 28px; background: var(--soft); border: 1px solid var(--line); }
+  .box h2 { font-size: 30px; }
+  .box p { font-size: 23px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+  .box.db { background: var(--sky-soft); border-color: #bfdcee; }
+  .box.api { background: var(--green-soft); border-color: #b5e2cf; }
+  .arrow { height: 34px; display: grid; place-items: center; color: #94a3b8; font-size: 28px; line-height: 1; }
+  .tx { border-radius: 20px; border: 2px solid var(--green); padding: 28px 34px; }
+  .tx h2 { color: var(--green); font-size: 28px; text-transform: uppercase; letter-spacing: .08em; }
+  .steps { list-style: none; counter-reset: s; margin-top: 16px; }
+  .steps li { counter-increment: s; font-size: 27px; padding: 8px 0 8px 56px; position: relative; line-height: 1.35; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 8px; width: 38px; height: 38px; border-radius: 50%; background: var(--green); color: #fff; font-size: 22px; font-weight: 700; display: grid; place-items: center; }
+  .rules { margin-top: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 32px; }
+  .rules div { font-size: 24px; line-height: 1.35; padding-left: 18px; border-left: 4px solid var(--line); }
+  .rules b { font-weight: 600; }
+
+  /* 5 — checks */
+  .checks { display: grid; grid-template-columns: 1fr 640px; gap: 48px; margin-top: 34px; }
+  .checks td { font-size: 24px; padding: 12px 14px; }
+  .checks th { font-size: 19px; padding: 10px 14px; }
+  .race { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .race img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+  .race .cap { font-size: 20px; color: var(--muted); margin-top: 6px; }
+  .tests { margin-top: 24px; display: flex; gap: 18px; }
+  .stat { flex: 1; border-radius: 16px; background: var(--green-soft); padding: 18px 22px; }
+  .stat b { display: block; font-size: 46px; color: var(--green); line-height: 1.1; }
+  .stat span { font-size: 21px; color: #335; }
+
+  /* 6 — experiment */
+  .exp { display: grid; grid-template-columns: 1fr 580px; gap: 44px; align-items: start; gap: 56px; margin-top: 36px; }
+  .modes td, .modes th { white-space: nowrap; } .modes td { font-size: 25px; padding: 13px 12px; } .modes th { font-size: 19px; padding: 10px 12px; }
+  .bars { margin-top: 30px; }
+  .bar { display: grid; grid-template-columns: 50px 1fr 110px; align-items: center; gap: 16px; margin: 8px 0; font-size: 26px; }
+  .bar .track { height: 24px; background: var(--soft); border-radius: 8px; overflow: hidden; }
+  .bar .fill { height: 100%; border-radius: 8px; }
+  .trace { background: #0f172a; color: #e2e8f0; border-radius: 18px; padding: 26px 30px; }
+  .trace h2 { font-size: 24px; color: #fca5a5; text-transform: uppercase; letter-spacing: .08em; }
+  .trace table td { color: #e2e8f0; border-bottom: 1px solid #1e293b; font-size: 22px; padding: 8px 10px; }
+  .trace .w { color: #fca5a5; }
+  .trace p { font-size: 22px; color: #cbd5e1; margin-top: 14px; line-height: 1.4; }
+
+  /* 7 — AI, team, limits */
+  .final { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; margin-top: 36px; }
+  .ai { border-radius: 20px; background: var(--soft); padding: 30px 34px; }
+  .ai .q { font-size: 25px; line-height: 1.4; margin-top: 16px; display: grid; grid-template-columns: 170px 1fr; gap: 16px; }
+  .ai .q b { color: var(--muted); font-weight: 600; }
+  .team2 div { font-size: 25px; line-height: 1.35; padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .team2 b { font-weight: 600; }
+  .limits li { font-size: 23px; line-height: 1.38; margin: 6px 0 6px 28px; }
+  .repo { margin-top: 26px; font-size: 25px; padding: 18px 24px; border-radius: 14px; background: var(--ink); color: #fff; }
+  .repo span { color: #86efac; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide s1">
+  <div class="left">
+    <div class="kicker">IT FEST 2026 · Co-Pilot · BusinessTech</div>
+    <h1>StockGuard</h1>
+    <div class="lead">Рабочее место менеджера склада: резервирование товара для заказов без двойных продаж и повторных списаний</div>
+    <div class="team">
+      <div><b>Рахмания Ерасыл Жарасханұлы</b>, капитан — тесты и эксперимент</div>
+      <div><b>Қайырберлі Нұржол Қанатұлы</b> — frontend</div>
+      <div><b>Сейтқали Нұртас Ерланұлы</b> — backend и интеграция</div>
+      <div class="muted" style="margin-top:14px; white-space:nowrap">github.com/pppperona/stockguard · версия <span class="mono">main f31ea00</span></div>
+    </div>
+  </div>
+  <div class="right"><img class="shot" src="img/overview_clean.png" alt=""></div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <div class="kicker">Пользователь и задача</div>
+  <h1>Менеджер обещает товар, которого уже нет</h1>
+  <p class="muted" style="margin-top:18px; max-width:1500px">Интернет-магазин принимает несколько заказов на один остаток. Менеджеры работают одновременно, сеть может потерять ответ, кнопку могут нажать дважды.</p>
+  <div class="risks">
+    <div class="risk r1"><div class="n">Риск 1</div><h2>Двойная продажа</h2><p>Два менеджера одновременно резервируют последние единицы — склад уходит в минус.</p></div>
+    <div class="risk r2"><div class="n">Риск 2</div><h2>Забытый резерв</h2><p>После отмены товар остаётся «отложенным» и не продаётся.</p></div>
+    <div class="risk r3"><div class="n">Риск 3</div><h2>Повторное списание</h2><p>Повтор запроса после потери ответа резервирует или выдаёт товар второй раз.</p></div>
+  </div>
+  <div class="row2">
+    <div class="formula">Доступно = на складе − активный резерв<small style="white-space:normal">Заказ резервируется целиком или отклоняется без изменения остатков</small></div>
+    <table>
+      <tr><th>SKU</th><th>Товар</th><th class="num">На складе</th><th class="num">Цена, ₸</th></tr>
+      <tr><td class="mono">N1</td><td>Блокнот</td><td class="num">5</td><td class="num">1 200</td></tr>
+      <tr><td class="mono">P1</td><td>Набор ручек</td><td class="num">3</td><td class="num">800</td></tr>
+      <tr><td class="mono">F1</td><td>Папка</td><td class="num">2</td><td class="num">600</td></tr>
+    </table>
+  </div>
+  <div class="foot"><span>StockGuard · IT FEST 2026</span><span>2 / 7</span></div>
+</section>
+
+<!-- 3. Features -->
+<section class="slide">
+  <div class="kicker">Решение</div>
+  <h1>Что умеет рабочее место менеджера</h1>
+  <div class="feat">
+    <ul>
+      <li><b>Заказ из нескольких позиций:</b> сумма, объединение одинаковых SKU, подсказка, какое поле исправить</li>
+      <li><b>Резерв «всё или ничего»:</b> при нехватке — SKU и дефицит, остатки не меняются</li>
+      <li><b>Частичная и полная выдача;</b> отмена освобождает только невыданное</li>
+      <li><b>Каждое действие — один раз:</b> ключ идемпотентности, повтор возвращает прежний результат</li>
+      <li><b>История:</b> заказ, операция, изменения по каждой позиции и остаток после операции</li>
+      <li><b>Контроль:</b> склад / резерв / доступно, сверка резервов, общий склад для двух сеансов</li>
+    </ul>
+    <div class="pics">
+      <div class="crop" data-src="img/createX_dialog.png" data-box="512,247,896,586" data-w="660" style="position:absolute; left:0; top:10px"></div>
+      <div class="crop" data-src="img/issueE1_sheet.png" data-box="1409,0,511,830" data-w="380" style="position:absolute; right:0; top:150px"></div>
+    </div>
+  </div>
+  <div class="foot"><span>StockGuard · IT FEST 2026</span><span>3 / 7</span></div>
+</section>
+
+<!-- 4. Architecture -->
+<section class="slide">
+  <div class="kicker">Архитектура и гарантии</div>
+  <h1>Весь заказ — одна транзакция PostgreSQL</h1>
+  <div class="arch">
+    <div class="stack">
+      <div class="box"><h2>Браузер менеджера</h2><p>React 19 + TypeScript, Tailwind CSS, shadcn/ui</p></div>
+      <div class="arrow">↓</div>
+      <div class="box"><h2>Nginx :8080</h2><p>интерфейс и прокси /api</p></div>
+      <div class="arrow">↓</div>
+      <div class="box api"><h2>FastAPI :8000</h2><p>проверка ввода (Pydantic), агрегация SKU, коды ошибок</p></div>
+      <div class="arrow">↓</div>
+      <div class="box db"><h2>PostgreSQL 16</h2><p>products · orders · operations · history</p></div>
+    </div>
+    <div>
+      <div class="tx">
+        <h2>Одна транзакция на каждую операцию</h2>
+        <ol class="steps">
+          <li>Блокировка склада <span class="mono">pg_advisory_xact_lock</span></li>
+          <li>Ключ уже был? Тот же запрос — прежний ответ; другой — <b>409 key_conflict</b></li>
+          <li>Проверка доступного остатка по всем строкам заказа</li>
+          <li>Запись остатков, заказа, истории и результата операции</li>
+        </ol>
+      </div>
+      <div class="rules">
+        <div><b>Нехватка</b> → 409 insufficient_stock со списком дефицита по SKU</div>
+        <div><b>Выдача сверх резерва</b> → 409 insufficient_reserve, ничего не списано</div>
+        <div><b>Ошибка ввода</b> → 422 с указанием поля; в интерфейсе — подсказка</div>
+        <div><b>Ограничение БД:</b> 0 ≤ резерв ≤ физический остаток</div>
+      </div>
+      <p class="muted" style="font-size:24px; margin-top:26px">Запуск: <span class="mono">docker compose -f docker-compose.yml -f frontend/docker-compose.frontend.yml up -d --build</span></p>
+    </div>
+  </div>
+  <div class="foot"><span>StockGuard · IT FEST 2026</span><span>4 / 7</span></div>
+</section>
+
+<!-- 5. Checks -->
+<section class="slide">
+  <div class="kicker">Проверка прототипа</div>
+  <h1>Контрольные прогоны задания совпали</h1>
+  <div class="checks">
+    <table>
+      <tr><th>Действия (стр. 16–17)</th><th>Ожидаемо и получено</th><th></th></tr>
+      <tr><td>X = 3 N1 + 2 P1</td><td>5 200 ₸; доступно N1=2, P1=1</td><td class="ok">✓</td></tr>
+      <tr><td>Y = 1 F1 + 2 P1 при активном X</td><td>отклонён: не хватает 1 P1; F1 доступно 2</td><td class="ok">✓</td></tr>
+      <tr><td>Отмена X, Y, выдача Y дважды</td><td>N1=5, P1=1, F1=1; резерв 0</td><td class="ok">✓</td></tr>
+      <tr><td>E1 = 1 N1 + 1 P1, повтор E1, отмена</td><td>N1=4, P1=2; повтор без изменений; доступно 4 / 2 / 2</td><td class="ok">✓</td></tr>
+      <tr><td>Гонка двух сеансов: X↔Y и общий сигнал</td><td>успешен ровно один; Y первым → N1=2, P1=3, F1=1</td><td class="ok">✓</td></tr>
+      <tr><td>Потеря ответа, повтор с тем же ключом</td><td>прежний ID; другой состав → 409</td><td class="ok">✓</td></tr>
+    </table>
+    <div>
+      <div class="cap" style="font-size:21px; color:var(--muted); margin-bottom:8px">Сеанс 1: заказ X = 4 N1 + 1 P1 — отклонён целиком</div>
+      <div class="crop" data-src="img/race_R1.png" data-iw="960" data-box="160,612,640,152" data-w="640"></div>
+      <div class="cap" style="font-size:21px; color:var(--muted); margin:18px 0 8px">Сеанс 2 (инкогнито): заказ Y = 3 N1 + 1 F1 — в резерве</div>
+      <div class="crop" data-src="img/race_R2.png" data-iw="960" data-box="300,0,660,310" data-w="640"></div>
+      <div class="tests">
+        <div class="stat"><b>107</b><span>тестов pytest прошли</span></div>
+        <div class="stat"><b>42</b><span>из них на реальном API</span></div>
+        <div class="stat"><b>6 / 6</b><span>контрольных прогонов</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>StockGuard · IT FEST 2026</span><span>5 / 7</span></div>
+</section>
+
+<!-- 6. Experiment -->
+<section class="slide">
+  <div class="kicker">Сравнительный эксперимент</div>
+  <h1>Только целостная запись держит склад</h1>
+  <div class="exp">
+    <div>
+      <p class="muted" style="font-size:25px">4 последовательности × 3 расписания (X→Y, Y→X, общий сигнал) = 12 прогонов на режим. Отдельный эталон перебирает допустимые последовательные порядки.</p>
+      <table class="modes" style="margin-top:22px">
+        <tr><th>Режим</th><th class="num">Верно</th><th class="num">Макс. дефицит</th><th class="num">Повт. списания</th><th class="num">Контроли</th></tr>
+        <tr><td><b>A</b> · физический остаток</td><td class="num bad">0 / 12</td><td class="num">10</td><td class="num">12</td><td class="num">0 / 6</td></tr>
+        <tr><td><b>B</b> · проверка → пауза → запись</td><td class="num bad">4 / 12</td><td class="num">3</td><td class="num">5</td><td class="num">2 / 6</td></tr>
+        <tr><td><b>C</b> · StockGuard</td><td class="num ok">12 / 12</td><td class="num ok">0</td><td class="num ok">0</td><td class="num ok">6 / 6</td></tr>
+      </table>
+      <div class="bars">
+        <div class="bar"><b>A</b><div class="track"><div class="fill" style="width:1%; background:var(--rose)"></div></div><span>0 / 12</span></div>
+        <div class="bar"><b>B</b><div class="track"><div class="fill" style="width:33.3%; background:var(--amber)"></div></div><span>4 / 12</span></div>
+        <div class="bar"><b>C</b><div class="track"><div class="fill" style="width:100%; background:var(--green)"></div></div><span>12 / 12</span></div>
+      </div>
+      <p class="muted" style="font-size:21px; margin-top:16px">Повторный запуск 04.12.2026 на этом же backend дал те же числа. Это проверка корректности сценариев, а не нагрузочный тест.</p>
+    </div>
+    <div class="trace">
+      <h2>Сбой B · SEQ1 · общий сигнал</h2>
+      <table style="margin-top:12px">
+        <tr><td class="mono">0.67 мс</td><td>Y читает</td><td class="mono">N1 доступно 5</td></tr>
+        <tr><td class="mono">0.76 мс</td><td>X читает</td><td class="mono">N1 доступно 5</td></tr>
+        <tr><td class="mono">50.9 мс</td><td>X пишет</td><td class="mono">N1 резерв +4 → 4</td></tr>
+        <tr><td class="mono">51.0 мс</td><td>Y пишет</td><td class="mono w">N1 резерв +3 → 7</td></tr>
+      </table>
+      <p>Оба сеанса увидели 5 блокнотов до записи — резерв 7 при остатке 5, обещано на 2 больше, чем есть. В режиме C тот же вход: успешен один заказ, второй — 409.</p>
+      <p class="mono" style="font-size:19px; color:#94a3b8">experiments/results/…/failures/B_SEQ1_SIG_rep1.md</p>
+    </div>
+  </div>
+  <div class="foot"><span>StockGuard · IT FEST 2026</span><span>6 / 7</span></div>
+</section>
+
+<!-- 7. AI, team, limits -->
+<section class="slide">
+  <div class="kicker">Работа с ИИ, вклад и ограничения</div>
+  <h1>ИИ ускорял работу, решения проверяли числами</h1>
+  <div class="final">
+    <div>
+      <div class="ai">
+        <h2>Пример из журнала ИИ (frontend)</h2>
+        <div class="q"><b>Задача</b>сверить интерфейс с кодом backend</div>
+        <div class="q"><b>Ответ ИИ</b>6 расхождений, в т. ч. выдача сверх резерва: backend — 409, mock — 422</div>
+        <div class="q"><b>Решение</b>исправили mock и интерфейс, согласовали формат 422 с backend</div>
+        <div class="q"><b>Проверка</b>выдать 3 P1 при резерве 2 → 409 insufficient_reserve, дефицит 1, склад без изменений ✓</div>
+      </div>
+      <p style="font-size:24px; margin-top:22px; color:#334155">Журнал ИИ: отдельная запись на каждый запрос, включая уточнения — задача, исполнитель, инструмент, запрос, ответ, решение команды, проверка.</p>
+      <div class="repo">Репозиторий: <span>github.com/pppperona/stockguard</span> · README: запуск, тесты, эксперимент</div>
+    </div>
+    <div>
+      <div class="team2">
+        <div><b>Рахмания Ерасыл, капитан</b> — эталон, 107 тестов, стенд A/B/C, журналы сбоев</div>
+        <div><b>Қайырберлі Нұржол</b> — интерфейс, HTTP-клиент, ключи повтора, имитация потери ответа, сверка</div>
+        <div><b>Сейтқали Нұртас</b> — FastAPI, PostgreSQL, транзакции, Docker, объединение веток</div>
+      </div>
+      <h2 style="font-size:28px; margin-top:26px">Ограничения</h2>
+      <ul class="limits">
+        <li>нет авторизации и ролей — локальный прототип</li>
+        <li>общая блокировка склада упрощает корректность, но ограничивает параллельность</li>
+        <li>сброс демо-данных — только для демонстрации</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>StockGuard · IT FEST 2026</span><span>7 / 7</span></div>
+</section>
+
+<script>
+  // .crop[data-box="x,y,w,h"][data-w] — фрагмент скриншота 1920×1080 в нужной ширине
+  document.querySelectorAll('.crop').forEach((el) => {
+    const [x, y, w, h] = el.dataset.box.split(',').map(Number)
+    const k = Number(el.dataset.w) / w
+    el.style.width = w * k + 'px'; el.style.height = h * k + 'px'
+    const img = new Image(); img.src = el.dataset.src
+    img.style.width = Number(el.dataset.iw || 1920) * k + 'px'; img.style.left = -x * k + 'px'; img.style.top = -y * k + 'px'
+    el.appendChild(img)
+  })
+  // ?only=N — показать один слайд (для кадров видео)
+  const m = location.search.match(/only=(\d+)/)
+  if (m) document.querySelectorAll('.slide').forEach((el, i) => { if (i + 1 !== +m[1]) el.style.display = 'none' })
+</script>
+</body>
+</html>
