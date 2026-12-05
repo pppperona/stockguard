@@ -1,0 +1,58 @@
+# Деплой StockGuard на Render (Blueprint): PostgreSQL + backend (FastAPI) + интерфейс (статический сайт).
+# Render → New → Blueprint → репозиторий stockguard, ветка deploy.
+# Бесплатный backend засыпает через 15 минут без запросов; первый запрос после сна ждёт ~1 минуту.
+
+databases:
+  - name: stockguard-db
+    plan: free
+    region: frankfurt
+    databaseName: stockguard
+    user: stockguard
+
+services:
+  - type: web
+    name: stockguard-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: stockguard-db
+          property: connectionString
+      - key: PORT
+        value: "8000"
+      # Кнопка «Сбросить демо-данные» для жюри
+      - key: DEMO_MODE
+        value: "1"
+      - key: CORS_ORIGINS
+        value: "*"
+
+  - type: web
+    name: stockguard
+    runtime: static
+    rootDir: .
+    buildCommand: cd frontend && npm ci --no-audit --no-fund && npm run build
+    staticPublishPath: ./frontend/dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_API_MODE
+        value: http
+      - key: VITE_API_BASE
+        value: /api
+      - key: VITE_DEMO_RESET
+        value: "1"
+    routes:
+      # /api/* проксируется в backend. Если Render дал backend другой адрес
+      # (например stockguard-api-xxxx.onrender.com) — поправить здесь или в Dashboard → Redirects/Rewrites.
+      - type: rewrite
+        source: /api/*
+        destination: https://stockguard-api.onrender.com/api/*
+      # Одностраничное приложение
+      - type: rewrite
+        source: /*
+        destination: /index.html

@@ -14,7 +14,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, StrictInt
 from sqlalchemy import create_engine, text
 
-engine = create_engine(os.environ.get("DATABASE_URL", "postgresql+psycopg://stockguard:local_demo_only@localhost:5432/stockguard"), pool_pre_ping=True)
+def database_url():
+    # Хостинги (Render и др.) отдают postgres:// или postgresql:// — SQLAlchemy нужен драйвер psycopg 3.
+    url = os.environ.get("DATABASE_URL", "postgresql+psycopg://stockguard:local_demo_only@localhost:5432/stockguard")
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+engine = create_engine(database_url(), pool_pre_ping=True)
 DATA = Path(__file__).resolve().parents[1] / "data" / "products.json"
 if not DATA.exists():
     DATA = Path(__file__).resolve().parents[2] / "data" / "products.json"
